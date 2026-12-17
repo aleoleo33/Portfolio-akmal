@@ -1,0 +1,33 @@
+{
+  "name": "porto-raut",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node --env-file-if-exists=.env dist/server/entry.mjs",
+    "test": "astro build && node check.mjs",
+    "test:e2e": "playwright test",
+    "post": "node --env-file-if-exists=.env scripts/post.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.0.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "animejs": "^5.1.0",
+    "astro": "^5.15.9"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12"
+  }
+}

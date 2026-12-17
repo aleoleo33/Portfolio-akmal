@@ -1,0 +1,147 @@
+---
+const links = [
+  { label: 'Home', href: '/' },
+  { label: 'Work', href: '/work/' },
+  { label: 'About', href: '/about/' }
+];
+const path = Astro.url.pathname;
+const current = path === '/' || path.startsWith('/home') ? 0 : path.startsWith('/about') ? 2 : 1;
+---
+<nav class="option-wheel" aria-label="Main">
+  {links.map((link, i) => (
+    <a href={link.href} aria-current={i === current ? 'page' : undefined}>
+      {link.label}<em aria-hidden="true">0{i + 1}</em>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .option-wheel {
+    flex:1;min-height:5.74em;display:flex;flex-direction:column;justify-content:center;
+    font-size:clamp(42px,min(5.6vw,9.6svh),94px);
+    line-height:1;letter-spacing:-.068em;
+    touch-action:pan-x pinch-zoom;user-select:none;cursor:grab;
+  }
+  a {
+    display:flex;align-items:center;gap:.32em;width:fit-content;height:1.36em;
+    color:var(--paper);font-weight:580;transform-origin:left center;
+    transform:translate(calc(var(--distance) * var(--distance) * -.023em),var(--shift))
+      rotate(calc(var(--delta) * 4deg));
+    transition:transform 260ms cubic-bezier(.22,.8,.2,1),filter .18s,opacity .18s,color .18s;
+  }
+  em {font-size:.32em;letter-spacing:-.04em}
+  a[data-selected] {color:var(--gold);font-weight:680}
+  a[data-selected] em {color:var(--paper)}
+  a:not([data-selected],:hover,:focus-visible) {
+    opacity:calc(.82 - var(--distance) * .12);
+    filter:blur(calc(var(--distance) * .4px));
+  }
+  .dragging,.dragging a {cursor:grabbing;transition:none}
+  @media(max-width:760px) {
+    .option-wheel {font-size:clamp(40px,min(16vw,9.6svh),78px);padding-left:4vw}
+  }
+  @media(max-height:490px) {
+    .option-wheel {touch-action:auto}
+  }
+</style>
+
+<script>
+  // Adapted from React Bits OptionWheel. Keep real links for direct navigation.
+  const wheel = document.querySelector<HTMLElement>('.option-wheel')!;
+  const dialog = wheel.closest('dialog')!;
+  const links = [...wheel.querySelectorAll('a')];
+  const current = links.findIndex(link => link.hasAttribute('aria-current'));
+  let selected = current;
+  let audio: AudioContext | undefined;
+
+  function tick() {
+    if (!window.AudioContext) return;
+    audio ??= new AudioContext();
+    const tone = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+    tone.frequency.setValueAtTime(1300, now);
+    tone.frequency.exponentialRampToValueAtTime(420, now + .024);
+    gain.gain.setValueAtTime(.12, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .03);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(now);
+    tone.stop(now + .03);
+  }
+
+  function select(position: number, silent = false) {
+    const value = Math.max(0, Math.min(links.length - 1, position));
+    const next = Math.round(value);
+    const changed = next !== selected;
+    selected = next;
+    // Limit travel so both end links stay visible even on a short screen.
+    wheel.style.setProperty('--shift', (1 - value) * 48 + '%');
+    links.forEach((link, i) => {
+      link.style.setProperty('--delta', String(i - value));
+      link.style.setProperty('--distance', String(Math.abs(i - value)));
+      link.toggleAttribute('data-selected', i === next);
+    });
+    if (changed && !silent) tick();
+  }
+
+  select(current);
+  dialog.addEventListener('close', () => {
+    release();
+    distance = 0;
+    select(current, true);
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const direction = { ArrowUp:-1, ArrowLeft:-1, ArrowDown:1, ArrowRight:1 }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    select(selected + direction);
+    links[selected].focus();
+  });
+  links.forEach((link, i) => link.addEventListener('focus', () => {
+    if (link.matches(':focus-visible')) select(i);
+  }));
+
+  // Keep trackpad inertia from skipping an option in a single swipe.
+  let distance = 0;
+  let lastWheel = 0;
+  wheel.addEventListener('wheel', event => {
+    if (event.ctrlKey || !event.deltaY || wheel.parentElement!.scrollHeight > wheel.parentElement!.clientHeight) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 150 || Math.sign(event.deltaY) !== Math.sign(distance)) distance = 0;
+    lastWheel = now;
+    const before = Math.abs(distance);
+    distance += event.deltaY * (event.deltaMode ? 32 : 1);
+    if (before < 30 && Math.abs(distance) >= 30) {
+      select(selected + Math.sign(distance));
+      links[selected].focus({preventScroll:true});
+    }
+  }, {passive:false});
+
+  let drag: {id:number; y:number; start:number} | undefined;
+  wheel.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) {
+      drag = {id:event.pointerId, y:event.clientY, start:selected};
+    }
+  });
+  wheel.addEventListener('dragstart', event => event.preventDefault());
+  wheel.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId || !event.buttons) return;
+    const dy = drag.y - event.clientY;
+    if (Math.abs(dy) < 6 && !wheel.classList.contains('dragging')) return;
+    wheel.setPointerCapture(event.pointerId);
+    wheel.classList.add('dragging');
+    select(drag.start + dy / links[0].offsetHeight);
+  });
+  function release() {
+    drag = undefined;
+    if (!wheel.classList.contains('dragging')) return;
+    wheel.classList.remove('dragging');
+    select(selected);
+    if (dialog.open) links[selected].focus({preventScroll:true});
+  }
+  wheel.addEventListener('pointerup', release);
+  wheel.addEventListener('pointercancel', release);
+  wheel.addEventListener('lostpointercapture', release);
+</script>

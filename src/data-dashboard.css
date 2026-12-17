@@ -1,0 +1,69 @@
+#data-dashboard {
+  --data-line:#dedfd7;--data-ink:#232720;--data-muted:#545b51;
+  --data-actual:#266a55;--data-forecast:#555bae;
+  display:grid;gap:16px;margin:clamp(36px,6vw,88px) 0 0;padding:clamp(16px,3vw,42px);
+  scroll-margin-top:25px;background:#f2f3ec;border:1px solid var(--data-line);border-radius:16px;color:var(--data-ink);
+}
+#data-dashboard :is(h2,h3,p,dl,dd,ul) {margin:0}
+#data-dashboard h2 {font-size:clamp(31px,4.6vw,68px);letter-spacing:-.068em;line-height:1.04;font-weight:680}
+#data-dashboard h3 {font-size:clamp(19px,2vw,28px);letter-spacing:-.045em;line-height:1.16}
+.dashboard-header {display:flex;align-items:start;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:8px}
+#data-dashboard .dashboard-header p {max-width:56ch;margin-top:8px;color:var(--data-muted)}
+.data-label {background:#f7df86;color:#33290b;padding:6px 10px;border-radius:5px;font-weight:650;font-size:.82rem;white-space:nowrap}
+.dashboard-controls {display:flex;align-items:end;flex-wrap:wrap;gap:12px 16px;padding-block:12px 16px;border-block:1px solid var(--data-line)}
+.dashboard-control {display:grid;gap:4px;color:var(--data-muted);font-size:.83rem;font-weight:650}
+.dashboard-controls select {font:inherit;font-size:.95rem;color:var(--data-ink);background:#fff;border:1px solid #a9aea2;border-radius:6px;padding:8px;min-height:44px;max-width:100%}
+#data-dashboard .dashboard-controls p {margin:0 0 11px auto;font-size:.85rem;color:var(--data-muted)}
+.dashboard-announcement {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.dashboard-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+:is(.dashboard-kpis > div,.dashboard-card) {background:#fff;border:1px solid var(--data-line);border-radius:10px;padding:clamp(12px,2vw,24px);min-width:0}
+.dashboard-kpis dt {color:var(--data-muted);font-size:.8rem;font-weight:650}
+#data-dashboard .dashboard-kpis dd {display:grid;gap:5px;margin-top:4px}
+.dashboard-kpis strong {font-size:clamp(19px,2.65vw,40px);line-height:1.13;letter-spacing:-.056em;font-weight:690;overflow-wrap:anywhere}
+.dashboard-kpis dd span {color:var(--data-muted);font-size:.75rem}
+.dashboard-charts {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+#data-dashboard .chart-note {color:var(--data-muted);margin-top:5px;font-size:.85rem}
+.dashboard-bars {display:grid;gap:8px;margin-top:12px}
+.dashboard-bars button {display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;text-align:left;min-height:44px;padding:7px 8px;border:1px solid transparent;border-radius:6px;color:var(--data-ink);background:transparent;font:inherit;font-size:.86rem;cursor:pointer}
+.dashboard-bars button:is(:hover,[aria-pressed='true']) {background:#f5f6ef;border-color:var(--data-line)}
+.bar-track {grid-column:1/-1;display:block;background:#eeefe9;height:8px;border-radius:5px;overflow:hidden}
+.bar-fill {display:block;height:100%;background:var(--segment-color);width:var(--share)}
+.dashboard-mix {display:flex;height:15px;border-radius:6px;overflow:hidden;background:#eeefe9;margin:22px 0 16px}
+.dashboard-mix span {background:var(--segment-color);width:var(--share)}
+.dashboard-legend div {display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:.86rem;border-bottom:1px solid #eceee8}
+.dashboard-legend div:last-child {border:0}
+.dashboard-legend dt::before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--segment-color);margin-right:8px}
+.dashboard-legend dd {white-space:nowrap}
+.chart-heading {display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap}
+.forecast-key {display:flex;gap:14px;color:var(--data-muted);font-size:.82rem}
+.forecast-key span::before {content:'';display:inline-block;width:18px;border-top:3px solid var(--data-actual);vertical-align:middle;margin-right:5px}
+.forecast-key span + span::before {border-top:3px dashed var(--data-forecast)}
+#data-dashboard [data-forecast-chart] {display:block;width:100%;margin-top:10px;overflow:visible}
+.forecast-axis {fill:var(--data-muted);font:11px 'DM Sans Variable',sans-serif}
+.forecast-grid {stroke:#dedfd7}
+.forecast-shade {fill:#f1f0fb}
+.forecast-actual,.forecast-projected {fill:none;stroke:var(--data-actual);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.forecast-projected {stroke:var(--data-forecast);stroke-dasharray:6 5}
+.dashboard-table-scroll {overflow:auto;margin-top:12px}
+.dashboard-table table {width:100%;border-collapse:collapse;font-size:.87rem;text-align:left;font-variant-numeric:tabular-nums}
+.dashboard-table :is(th,td) {padding:9px clamp(6px,1.5vw,16px);border-bottom:1px solid #e9ebe4}
+.dashboard-table th {background:#f2f3ed;color:var(--data-muted);font-weight:650}
+.dashboard-table td:first-child {font-weight:650}
+.dashboard-table td:last-child {white-space:nowrap}
+.dashboard-table tr:last-child td {border-bottom:0}
+.dashboard-pagination {display:flex;align-items:center;justify-content:end;gap:12px;margin-top:8px;color:var(--data-muted);font-size:.8rem}
+.dashboard-pagination button {background:#f2f3ed;color:var(--data-ink);border:1px solid var(--data-line);border-radius:5px;padding:0 9px;min-height:44px;font:inherit;cursor:pointer}
+.dashboard-pagination button:disabled {background:transparent;opacity:.6;cursor:default}
+.dashboard-method {color:var(--data-muted);font-size:.87rem;padding:0 4px}
+.dashboard-method summary {font-weight:650;cursor:pointer;min-height:44px;align-content:center;color:var(--data-ink)}
+#data-dashboard .dashboard-method ul {padding-left:20px;margin-top:8px}
+#data-dashboard :is(button,select,summary,[tabindex]):focus-visible {outline:2px solid #40459a;outline-offset:2px}
+@media(max-width:700px) {
+  .dashboard-charts {grid-template-columns:1fr}
+  .dashboard-kpis {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #data-dashboard .dashboard-controls p {margin:0;flex-basis:100%}
+}
+@media(max-width:435px) {
+  .dashboard-control {flex:1 1 42%;min-width:0}
+  .dashboard-table table {font-size:.78rem}
+}

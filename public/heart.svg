@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="98" viewBox="0 0 110 98">
+  <defs>
+    <radialGradient id="body" cx=".42" cy=".19" r=".82">
+      <stop stop-color="#ec4933"/><stop offset=".5" stop-color="#c22c1e"/><stop offset=".9" stop-color="#8c2016"/><stop offset="1" stop-color="#b12b1a"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffa78b"/><stop offset="1" stop-color="#ff7656" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="clay" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".14" numOctaves="4" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.1" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feDiffuseLighting in="noise" surfaceScale="3" diffuseConstant="1.1" lighting-color="#ffe9dd">
+        <feDistantLight azimuth="225" elevation="45"/>
+      </feDiffuseLighting>
+      <feComposite in2="shape" operator="arithmetic" k1=".55" k3=".59"/>
+      <feComposite in2="shape" operator="in"/>
+    </filter>
+  </defs>
+  <g filter="url(#clay)">
+    <path d="M55 94C47 94 19 65 10 51C-14 14 27-14 51 15Q55 20 59 15C82-12 119 14 103 48C95 64 62 94 55 94Z" fill="url(#body)"/>
+    <ellipse cx="26" cy="20" rx="23" ry="12" transform="rotate(-32 26 20)" fill="url(#light)"/>
+    <ellipse cx="75" cy="17" rx="18" ry="10" transform="rotate(-28 75 17)" fill="url(#light)" opacity=".7"/>
+  </g>
+</svg>

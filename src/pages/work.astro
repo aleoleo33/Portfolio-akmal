@@ -1,0 +1,98 @@
+---
+import Layout from '../components/Layout.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import Icon from '../components/Icon.astro';
+import { portfolio } from '../data/portfolio';
+export const prerender = false;
+const projects = await portfolio();
+const filters = { all: 'All', web: 'Web', app: 'App', design: 'Design', data: 'Data' };
+---
+<Layout title="Selected Work">
+  <div class="heading">
+    <h1>Selected Work<sup>({projects.length})</sup></h1>
+    <div class="filters" role="group" aria-label="Filter projects">
+      {Object.entries(filters).map(([id, label]) => <button data-filter={id} aria-pressed={id==='all'}>{label}</button>)}
+    </div>
+  </div>
+  <div class="gallery">
+    <section class="preview" aria-label="Project preview">
+      <div class="stage">
+        {projects.map((p,i) => <a class="slide" hidden={i!==0} href={p.link+'/'} aria-label={'View '+p.name} tabindex="-1">
+          <ProjectVisual project={p} eager={i === 0}/>
+        </a>)}
+      </div>
+      <div class="controls">
+        <a id="open" href={projects[0].link+'/'} aria-live="polite">
+          <strong>{projects[0].name}</strong><span>{projects[0].caption}</span>
+        </a>
+        <button class="round" aria-label="Previous project" data-step="-1"><Icon name="left"/></button>
+        <button class="round" aria-label="Next project" data-step="1"><Icon name="right"/></button>
+      </div>
+    </section>
+    <ol class="work-list" aria-label="Projects">
+      {projects.map((p,i) => (
+        <li data-group={'group' in p ? p.group : p.id.split('-')[0]} data-caption={p.caption} class:list={[{active: !i}]}>
+          <a href={p.link+'/'}>
+            <span class="number" aria-hidden="true"><img src="/raut.svg" alt="" width="29" height="29"/></span>
+            <span class="name">{p.name}</span>
+            <span class="type">{p.type}</span>
+            <Icon/>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Layout>
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>('.work-list li')];
+  const slides = document.querySelectorAll<HTMLAnchorElement>('.slide');
+  const openLink = document.querySelector<HTMLAnchorElement>('#open')!;
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  let current = 0;
+
+  function select(index: number) {
+    if (index === current) return;
+    rows[current].classList.remove('active');
+    slides[current].hidden = true;
+    current = index;
+    const row = rows[index];
+    row.classList.add('active');
+    slides[index].hidden = false;
+    openLink.href = slides[index].href;
+    openLink.querySelector('strong')!.textContent = row.querySelector('.name')!.textContent;
+    openLink.querySelector('span')!.textContent = row.dataset.caption!;
+  }
+
+  function filter(group: string) {
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === group)));
+    rows.forEach(row => row.hidden = group !== 'all' && row.dataset.group !== group);
+    document.querySelector('h1 sup')!.textContent = '(' + rows.filter(row => !row.hidden).length + ')';
+    select(rows.findIndex(row => !row.hidden));
+  }
+
+  function step(delta: number) {
+    let next = current;
+    do next = (next + delta + rows.length) % rows.length;
+    while (rows[next].hidden);
+    select(next);
+  }
+
+  rows.forEach((row,index) => {
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') select(index);
+    });
+    row.addEventListener('focusin', () => select(index));
+  });
+  filters.forEach(button => button.addEventListener('click', () => filter(button.dataset.filter!)));
+  document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button =>
+    button.addEventListener('click', () => step(Number(button.dataset.step)))
+  );
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  let start: Touch;
+  stage.addEventListener('touchstart', e => start = e.touches[0], {passive:true});
+  stage.addEventListener('touchend', e => {
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(45, Math.abs(touch.clientY - start.clientY))) step(dx < 0 ? 1 : -1);
+  });
+</script>

@@ -1,0 +1,112 @@
+---
+import '../data-dashboard.css';
+const { kind } = Astro.props as { kind: 'rfm' | 'forecast' };
+const isRfm = kind === 'rfm';
+---
+<section id="data-dashboard" data-dashboard={kind} aria-labelledby="dashboard-heading">
+  <header class="dashboard-header">
+    <div>
+      <h2 id="dashboard-heading">{isRfm ? 'Customer segments' : 'Revenue planning'}</h2>
+      <p>{isRfm ? 'See who buys often, who drives revenue, and who may need a nudge.' : 'Compare 2025 revenue with three- and six-month projections under different demand scenarios.'}</p>
+    </div>
+    <span class="data-label">Demo data</span>
+  </header>
+
+  <div class="dashboard-controls">
+    {isRfm ? (
+      <>
+        <div class="dashboard-control">
+          <label for="rfm-lookback">Lookback</label>
+          <select id="rfm-lookback" name="lookback">
+            <option value="90">90 days</option><option value="180" selected>180 days</option><option value="365">365 days</option>
+          </select>
+        </div>
+        <div class="dashboard-control">
+          <label for="rfm-segment">Segment</label>
+          <select id="rfm-segment" name="segment">
+            <option>All segments</option><option>Champions</option><option>Loyal</option><option>New &amp; recent</option><option>At risk</option>
+          </select>
+        </div>
+        <p>As of 31 Dec 2025</p>
+      </>
+    ) : (
+      <>
+        <div class="dashboard-control">
+          <label for="forecast-category">Category</label>
+          <select id="forecast-category" name="category">
+            <option value="all">All categories</option><option value="essentials">Essentials</option><option value="seasonal">Seasonal</option>
+          </select>
+        </div>
+        <div class="dashboard-control">
+          <label for="forecast-scenario">Scenario</label>
+          <select id="forecast-scenario" name="scenario">
+            <option value="conservative">Conservative (−8%)</option><option value="baseline" selected>Baseline</option><option value="upside">Upside (+8%)</option>
+          </select>
+        </div>
+        <div class="dashboard-control">
+          <label for="forecast-horizon">Horizon</label>
+          <select id="forecast-horizon" name="horizon"><option value="3">3 months</option><option value="6" selected>6 months</option></select>
+        </div>
+      </>
+    )}
+  </div>
+  <noscript><p>Enable JavaScript to use the dashboard filters and see the data.</p></noscript>
+  <p class="dashboard-announcement" data-announcement role="status"></p>
+  <dl class="dashboard-kpis" data-kpis></dl>
+
+  {isRfm ? (
+    <div class="dashboard-charts">
+      <section class="dashboard-card">
+        <h3>Revenue by segment</h3>
+        <p class="chart-note">Select a segment to filter the overview and customer table.</p>
+        <div class="dashboard-bars" data-revenue-bars></div>
+      </section>
+      <section class="dashboard-card">
+        <h3>Customer mix</h3>
+        <p class="chart-note">Share of active customers in the selected lookback.</p>
+        <div class="dashboard-mix" data-customer-mix></div>
+        <dl class="dashboard-legend" data-segment-legend></dl>
+      </section>
+    </div>
+  ) : (
+    <section class="dashboard-card">
+      <div class="chart-heading">
+        <div><h3>Monthly revenue</h3><p class="chart-note">IDR · Jan 2025 onward</p></div>
+        <div class="forecast-key"><span>Actual</span><span>Forecast</span></div>
+      </div>
+      <svg data-forecast-chart height="286" role="img" aria-label="Monthly revenue chart"></svg>
+    </section>
+  )}
+
+  <section class="dashboard-card dashboard-table">
+    <h3>{isRfm ? 'Customer explorer' : 'Forecast breakdown'}</h3>
+    <p class="chart-note" data-table-note></p>
+    <div class="dashboard-table-scroll" tabindex="0" role="region" aria-label={isRfm ? 'Customer data table' : 'Monthly forecast table'}>
+      <table>
+        <thead><tr>{(isRfm ? ['Customer', 'Segment', 'Recency', 'Orders', 'Revenue'] : ['Month', 'Forecast units', 'Forecast revenue', 'YoY change']).map(label => <th scope="col">{label}</th>)}</tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+    {isRfm && <div class="dashboard-pagination" aria-label="Customer pages">
+      <button type="button" data-previous>Previous</button>
+      <span data-page></span>
+      <button type="button" data-next>Next</button>
+    </div>}
+  </section>
+
+  <details class="dashboard-method">
+    <summary>Data &amp; methodology</summary>
+    {isRfm ? (
+      <p>The orders and customer IDs are synthetic. Recency is days since the last order. Frequency is the order count in the lookback. Monetary value is spending in that period. Segments apply the recency and frequency rules below in order.</p>
+    ) : (
+      <p>Monthly sales volumes are synthetic. Demo unit prices are Rp 125,000 for Essentials and Rp 210,000 for Seasonal. The forecast scales the same months of 2025 by the revenue growth observed from July to December, then applies the scenario adjustment. The backtest uses January to June growth to predict July to December 2025 and reports mean absolute percentage error (MAPE).</p>
+    )}
+    {isRfm && <ul data-segment-rules></ul>}
+  </details>
+</section>
+
+<script>
+  import { mountDashboard } from '../data/dashboard-client';
+  document.querySelectorAll<HTMLElement>('[data-dashboard]').forEach(mountDashboard);
+</script>
+

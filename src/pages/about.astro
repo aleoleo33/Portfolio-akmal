@@ -1,0 +1,61 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { personalInfo, disciplines } from '../data/aboutData.js';
+import { certificates } from '../data/certificates.js';
+---
+<Layout title="About" description={personalInfo.name + ' · ' + personalInfo.role + ' · ' + personalInfo.university}>
+  <div class="heading"><h1>About me</h1></div>
+  <div class="gallery">
+    <div class="portrait"><img src="/akmal.jpeg" alt={personalInfo.name}/></div>
+    <section>
+      <h2>I’m {personalInfo.name}, a creative technologist.</h2>
+      <p>{personalInfo.university}</p>
+      {disciplines.map(d => <div class="discipline"><h3>{d.title}</h3><p>{d.desc}</p></div>)}
+    </section>
+  </div>
+  <h2 class="credentials">Certificates <sup>({certificates.length})</sup></h2>
+  {certificates.map(c => <div class="cert">
+    <a href={c.pdfFile} target="_blank" rel="noreferrer">{c.title} <small>PDF</small></a>
+    <span>{c.issuer}</span>
+    <a href={c.verifyUrl} target="_blank" rel="noreferrer" aria-label={'Verify '+c.title}>Verify <Icon size={16}/></a>
+  </div>)}
+</Layout>
+<style>
+  .portrait {
+    --rim:clamp(9px,1vw,18px);
+    position:relative;background:white;padding:var(--rim) var(--rim) calc(var(--rim) * 2.6);
+    box-shadow:0 2px 3px #211b2a20,0 12px 24px #211b2a13;
+    rotate:-2.3deg;transform-origin:50% 0;transition:rotate .48s cubic-bezier(.22,1.7,.45,1);
+  }
+  .portrait::before {
+    content:'';position:absolute;left:34%;top:0;translate:0 -44%;z-index:1;
+    width:32%;aspect-ratio:4.6;rotate:6deg;opacity:.87;
+    background:url('/grain.svg'),var(--gold);background-blend-mode:soft-light;
+    clip-path:polygon(0 1%,100% 0,99% 23%,100% 31%,99% 45%,100% 62%,99% 80%,100% 100%,0 98%,1% 80%,0 65%,1% 58%,0 39%,1% 27%);
+  }
+  .portrait img {display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.08);transition:filter .4s}
+  .portrait::after {
+    content:'';position:absolute;inset:var(--rim) var(--rim) calc(var(--rim) * 2.6);pointer-events:none;mix-blend-mode:multiply;
+    background:radial-gradient(circle,#211b2a50 .6px,transparent .93px) 0 0/3px 3px,#fff9eb;
+  }
+  .portrait:hover {rotate:1.4deg}
+  .portrait:hover img {filter:none}
+  h2 {font-size:clamp(27px,3.15vw,50px);letter-spacing:-.055em;line-height:1.08;font-weight:640}
+  h3 {margin:0 0 .35em;font-weight:680;font-size:1.25em;letter-spacing:-.035em}
+  p {color:var(--muted);font-weight:430}
+  h2+p {margin:20px 0 32px}
+  .discipline,.cert {border-top:1px solid var(--line);padding:18px 0}
+  .credentials {margin:70px 0 28px}
+  .credentials sup {font-size:max(13px,.28em)}
+  .cert {display:grid;grid-template-columns:2fr 1fr auto;gap:14px;align-items:center}
+  small,span {color:var(--muted);font-size:14px}
+  small {font-size:13px;margin-left:6px}
+  a:hover {text-decoration:underline;text-underline-offset:.25em}
+  svg {vertical-align:middle}
+  @media(max-width:760px) {
+    .portrait {margin:0 2% 30px}
+    .cert {grid-template-columns:1fr auto;gap:10px}
+    span {grid-column:1;grid-row:2}
+  }
+</style>

@@ -1,0 +1,236 @@
+---
+import '../iphone4s.css';
+import {personalInfo, disciplines, channels} from '../data/aboutData.js';
+import {projects} from '../data/projects.js';
+const apps = ['music', 'notes', 'safari', 'photos'];
+const dock = ['phone', 'mail', 'safari', 'music'];
+const contact = channels.find(c => c.label === 'WhatsApp')!;
+const photos = projects.filter(p => p.id.startsWith('design') && p.coverImage);
+---
+<div class="iphone4s-device-wrap" role="group" aria-label="Interactive iPhone 4S">
+  <div class="iphone4s-charm-strap" aria-hidden="true">
+    <div class="charm-cord"></div>
+    <span class="charm-bead bead-star">★</span>
+    <span class="charm-bead bead-pink">✦</span>
+    <span class="charm-bead bead-cyan">●</span>
+    <span class="charm-bead bead-heart">♥</span>
+  </div>
+
+  <div class="iphone4s-casing">
+    <div class="antenna-notch notch-tl" aria-hidden="true"></div>
+    <div class="antenna-notch notch-tr" aria-hidden="true"></div>
+    <div class="antenna-notch notch-bl" aria-hidden="true"></div>
+    <div class="antenna-notch notch-br" aria-hidden="true"></div>
+
+    <div class="hw-button hw-mute" aria-hidden="true"></div>
+    <div class="hw-button hw-vol-up" aria-hidden="true"></div>
+    <div class="hw-button hw-vol-down" aria-hidden="true"></div>
+
+    <div class="iphone4s-top-bezel">
+      <div class="camera-lens" title="FaceTime Camera" aria-hidden="true">
+        <div class="lens-reflection"></div>
+      </div>
+      <div class="proximity-sensor" aria-hidden="true"></div>
+      <div class="ear-speaker" aria-hidden="true"></div>
+    </div>
+
+    <div class="iphone4s-screen">
+      <div class="screen-glass-sheen" aria-hidden="true"></div>
+
+      <div class="ios-status-bar" aria-hidden="true">
+        <div class="status-left">
+          <span class="signal-dots">•••••</span>
+          <span class="carrier-name">AKMAL</span>
+          <span class="wifi-icon">◔</span>
+        </div>
+        <div class="status-time">9:41 AM</div>
+        <div class="status-right">
+          <span class="battery-pct">100%</span>
+          <div class="battery-icon">
+            <div class="battery-level"></div>
+            <div class="battery-nipple"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ios-home-view" data-screen="home">
+        <div class="ios-app-grid">
+          {apps.map(app => (
+            <button class="ios-app-item" data-app={app}>
+              <span class={'ios-app-icon app-' + app} aria-hidden="true">
+                {app === 'notes' && <><span class="notes-header-tab"></span><span class="notes-lines"></span></>}
+                {app === 'photos' && <svg viewBox="0 0 40 40" width="36"><path d="M20 20v20m0-5 8-6" stroke="#55882c" stroke-width="3"/>
+                  {Array.from({length:16},(_,i) => <ellipse cx="20" cy="9" rx="2.4" ry="7" fill="#ffcb20" stroke="#ef8c0b" stroke-width=".6" transform={'rotate('+i*22.5+' 20 18)'}/>)}
+                  <circle cx="20" cy="18" r="7" fill="#6a3717"/></svg>}
+                {app === 'safari' && <span class="compass"></span>}
+                {app === 'music' && <span class="icon-symbol">♫</span>}
+              </span>
+              <span class="ios-app-title">{app}</span>
+            </button>
+          ))}
+        </div>
+        <div class="ios-dock">
+          <div class="dock-glass-shelf"></div>
+          <div class="dock-icons">
+            {dock.map(app => app === 'mail' ?
+              <a class="ios-dock-item" href={'mailto:'+personalInfo.email} aria-label="Mail">
+                <span class="ios-app-icon app-mail"><svg width="22" viewBox="0 0 24 18"><rect width="24" height="18" rx="2" fill="white"/><path d="M0 1l12 10L24 1" fill="none" stroke="#438cce" stroke-width="1.4"/></svg></span>
+              </a> :
+              <button class="ios-dock-item" data-app={app} aria-label={'Open '+app}>
+                <span class={'ios-app-icon app-'+app}>
+                  {app==='safari' ? <span class="compass"></span> : app==='music' ? <span class="icon-symbol">♫</span> :
+                    <svg width="20" viewBox="0 0 24 24"><path fill="white" d="M2 2L7 1 10 7 7 10Q9 15 14 17L17 14 23 17 22 22C12 26-2 12 2 2Z"/></svg>}
+                </span>
+              </button>)}
+          </div>
+        </div>
+      </div>
+
+      <div hidden class="ios-app-view view-music" data-screen="music">
+        <div class="ios-nav-bar"><button class="ios-nav-back" data-app="home">‹ Home</button><span class="ios-nav-title">Now Playing</span></div>
+        <div class="music-body">
+          <div class="album-artwork"><div class="artwork-disc"></div><span>AKMAL CORE</span></div>
+          <div class="music-meta"><div class="song-title">Y2K Chiptune Synth</div><div class="song-artist">{personalInfo.name}</div></div>
+          <div class="ios-eq-bars" aria-hidden="true">{Array.from({length:5},() => <span class="eq-bar"></span>)}</div>
+          <div class="music-controls">
+            <button class="music-ctrl-btn" data-track="-1" aria-label="Previous track">⏮</button>
+            <button class="music-play-btn" aria-label="Play">▶</button>
+            <button class="music-ctrl-btn" data-track="1" aria-label="Next track">⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <div hidden class="ios-app-view view-notes" data-screen="notes">
+        <div class="ios-nav-bar notes-nav"><button class="ios-nav-back" data-app="home">‹ Home</button><span class="ios-nav-title">Akmal’s Bio</span></div>
+        <div class="notes-paper-content">
+          <div class="notes-headline">{personalInfo.role}</div>
+          <p class="notes-para">Hi, I’m {personalInfo.name}. I build web products, brand systems and data models in Tasikmalaya, Indonesia.</p>
+          <p class="notes-para">{personalInfo.university}</p>
+          <a class="notes-signature" href="/about/">More about me ↗</a>
+        </div>
+      </div>
+
+      <div hidden class="ios-app-view view-safari" data-screen="safari">
+        <div class="safari-url-bar"><button class="ios-nav-back" data-app="home">‹ Home</button><span class="url-text">Akmal / Skills</span></div>
+        <div class="safari-content">
+          {disciplines.map(d => <div class="safari-card">
+            <div class="safari-category">{d.title}</div>
+            <div class="safari-tags">{d.tags.map(tag => <span>{tag}</span>)}</div>
+          </div>)}
+        </div>
+        <a class="safari-bottom-bar" href="/work/">Browse all projects ↗</a>
+      </div>
+
+      <div hidden class="ios-app-view view-photos" data-screen="photos">
+        <div class="ios-nav-bar"><button class="ios-nav-back" data-app="home">‹ Home</button><span class="ios-nav-title">Featured Works</span></div>
+        <div class="photos-grid">
+          {photos.map(p => <a class="photo-card" href={p.link+'/'}>
+            <img src={p.coverImage} alt="" width="48" height="48"/>
+            <div class="photo-info"><span class="photo-title">{p.name}</span><span class="photo-sub">{p.caption}</span></div>
+          </a>)}
+        </div>
+      </div>
+
+      <div hidden class="ios-app-view view-phone" data-screen="phone">
+        <div class="dialer-display">
+          <div class="dialed-number">{contact.value}</div>
+          <span class="dialed-sub">Tasikmalaya, West Java</span>
+        </div>
+        <div class="dialer-keypad">
+          {'123456789*0#'.split('').map((key,i) => <button class="dialer-key" data-key={i}>{key}</button>)}
+        </div>
+        <div class="dialer-call-row"><a href={contact.url} class="dialer-call-btn" target="_blank" rel="noreferrer">WhatsApp Akmal ↗</a></div>
+      </div>
+    </div>
+    <div class="iphone4s-bottom-bezel">
+      <button class="iphone4s-home-btn" data-app="home" aria-label="iPhone 4S Home Button" title="Home"><span class="home-square"></span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const phone = document.querySelector<HTMLElement>('.iphone4s-device-wrap')!;
+  const screens = phone.querySelectorAll<HTMLElement>('[data-screen]');
+  const play = phone.querySelector<HTMLButtonElement>('.music-play-btn')!;
+  const tracks = [
+    {name:'Y2K Chiptune Synth', notes:[329.63,392,440,493.88,587.33,493.88,440,392]},
+    {name:'Tasik Sunset', notes:[261.63,329.63,392,523.25,493.88,392,329.63,293.66]},
+    {name:'Late Night', notes:[220,261.63,329.63,392,329.63,293.66,261.63,196]}
+  ];
+  let audio: AudioContext | undefined;
+  let timer: number | undefined;
+  let track = 0;
+  let keyIndex = 0;
+  let lastApp: HTMLElement | undefined;
+
+  function tone(frequency: number, length = .025) {
+    if (!window.AudioContext) return;
+    try {
+      audio ??= new AudioContext();
+    } catch {
+      return;
+    }
+    if (audio.state === 'suspended') void audio.resume().catch(() => {});
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(.07, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + length);
+    osc.connect(gain).connect(audio.destination);
+    osc.start();
+    osc.stop(audio.currentTime + length);
+  }
+
+  function music(playing: boolean) {
+    clearInterval(timer);
+    timer = undefined;
+    if (playing) {
+      const notes = tracks[track].notes;
+      const tick = () => tone(notes[keyIndex++ % notes.length], .28);
+      tick();
+      timer = window.setInterval(tick, 300);
+    }
+    play.textContent = playing ? '❚❚' : '▶';
+    play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    phone.querySelectorAll('.eq-bar').forEach(bar => bar.classList.toggle('active', playing));
+    phone.classList.toggle('playing', playing);
+  }
+
+  phone.querySelectorAll<HTMLButtonElement>('[data-app]').forEach(button => {
+    button.addEventListener('click', () => {
+      const app = button.dataset.app!;
+      if (app !== 'home') lastApp = button;
+      screens.forEach(screen => screen.hidden = screen.dataset.screen !== app);
+      if (app === 'music') music(true);
+      else {
+        music(false);
+        tone(app === 'home' ? 610 : 1120);
+      }
+      if (app === 'home') lastApp?.focus({preventScroll:true});
+      else phone.querySelector<HTMLElement>('[data-screen]:not([hidden]) button')?.focus({preventScroll:true});
+    });
+  });
+  play.addEventListener('click', () => music(timer === undefined));
+  phone.querySelectorAll<HTMLButtonElement>('[data-track]').forEach(button => {
+    button.addEventListener('click', () => {
+      track = (track + Number(button.dataset.track) + tracks.length) % tracks.length;
+      keyIndex = 0;
+      phone.querySelector('.song-title')!.textContent = tracks[track].name;
+      music(true);
+    });
+  });
+  phone.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(button => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.key);
+      tone([697,770,852,941][Math.floor(index/3)], .16);
+      tone([1209,1336,1477][index%3], .16);
+    });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) music(false);
+  });
+  window.addEventListener('pagehide', () => music(false));
+  phone.closest('dialog')?.addEventListener('close', () => music(false));
+</script>
+

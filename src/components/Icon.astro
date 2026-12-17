@@ -1,0 +1,15 @@
+---
+const { name = 'diagonal', size = 22 } = Astro.props;
+---
+<svg width={size} height={size} class={name} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  {name === 'close' ? (
+    <path d="M4 4l16 16M20 4 4 20"/>
+  ) : name === 'phone' ? (
+    <>
+      <rect x="6" y="1.5" width="12" height="21" rx="2.5"/>
+      <path d="M6 5.5h12m-12 12h12m-7 2.5h2" stroke-linecap="round"/>
+    </>
+  ) : name === 'diagonal' ? (
+    <path d="M4 20 19 5M5 5h14v14"/>
+  ) : <path d="M2 12h19m-8-8 8 8-8 8"/>}
+</svg>

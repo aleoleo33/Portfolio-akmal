@@ -1,0 +1,106 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  title: string;
+  url: string;
+  color: string;
+  previewWidth?: number;
+}
+const {title, url, color, previewWidth = 390} = Astro.props;
+const desktop = previewWidth > 390;
+---
+<section class:list={['phone-chassis-wrapper',{desktop}]} aria-label={title + ' live preview'} style={{'--project':color}}>
+  <div class="phone-status-header">
+    <span>Live preview</span>
+    <div class="modes" role="group" aria-label="Preview size">
+      <button type="button" data-mode="phone" aria-pressed={!desktop}>Phone</button>
+      <button type="button" data-mode="desktop" aria-pressed={desktop}>Desktop</button>
+    </div>
+    <button type="button" class="reload" aria-label="Reload preview" title="Reload preview">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M21 3v7h-7M21 10a9 9 0 1 0-2.3 8"/>
+      </svg>
+    </button>
+  </div>
+  <div class="canvas">
+    <div class="phone-frame">
+      <div class="phone-screen-container">
+        <div class="phone-notch-bar" aria-hidden="true">
+          <span>09:41</span>
+          <div class="phone-sensor-pill"></div>
+          <svg width="37" height="12" viewBox="0 0 37 12" fill="currentColor">
+            <path d="M0 11V8h2v3zm4 0V6h2v5zm4 0V4h2v7zm4 0V1h2v10z"/>
+            <rect x="19" y="2" width="15" height="8" fill="none" stroke="currentColor" rx="2"/>
+            <rect x="21" y="4" width="10" height="4" rx="1"/><path d="M36 5h1v2h-1z"/>
+          </svg>
+        </div>
+        <div class="viewport" data-width={previewWidth}>
+          <iframe src={url} title={title + ' live preview'} class="phone-iframe" loading="lazy"
+            referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+        <div class="phone-home-bar-area" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  {desktop && <p class="hint">Scroll sideways inside the phone to see the full workspace.</p>}
+  <a href={url} target="_blank" rel="noopener noreferrer">Open {title} in a new tab <Icon size={16}/></a>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.phone-chassis-wrapper').forEach(preview => {
+    const iframe = preview.querySelector('iframe')!;
+    const modes = preview.querySelectorAll<HTMLButtonElement>('[data-mode]');
+    modes.forEach(button => button.addEventListener('click', () => {
+      preview.classList.toggle('desktop', button.dataset.mode === 'desktop');
+      modes.forEach(mode => mode.setAttribute('aria-pressed', String(mode === button)));
+    }));
+    preview.querySelector('.reload')!.addEventListener('click', () => iframe.src = iframe.src);
+    const viewport = preview.querySelector<HTMLElement>('.viewport')!;
+    // Leave wide workspaces scrollable in phone mode instead of shrinking text further.
+    const minWidth = Number(viewport.dataset.width);
+    new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      viewport.style.setProperty('--desktop-scale', String(Math.min(1, width / 1280)));
+      viewport.style.setProperty('--phone-scale', String(Math.min(1, width / Math.min(540, minWidth))));
+    }).observe(viewport);
+    viewport.style.setProperty('--min-width', minWidth + 'px');
+  });
+</script>
+<style>
+  .phone-status-header,.modes,.reload,.phone-notch-bar,a {display:flex;align-items:center}
+  .phone-status-header {margin-bottom:14px;gap:10px;font-size:clamp(14px,1.1vw,20px)}
+  .phone-status-header span {display:flex;align-items:center;gap:.55em;margin-right:auto}
+  .phone-status-header span::before {content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .modes {padding:3px;border:1px solid var(--line);border-radius:50px}
+  button {font-size:14px;padding:7px 14px;border-radius:50px}
+  button:hover {background:#ffedb0}
+  button[aria-pressed=true] {background:var(--gold);color:var(--ink)}
+  .reload {padding:10px;justify-content:center}
+  .canvas {padding:clamp(18px,2.2vw,38px);background:color-mix(in srgb,var(--project) 34%, var(--paper));border-radius:16px}
+  .phone-frame {margin:auto;width:min(100%,396px);height:clamp(530px,74svh,788px);padding:9px;border-radius:42px;background:#161419;box-shadow:0 0 0 2px #4a464c,0 16px 28px #211b2a22}
+  .phone-screen-container {height:100%;overflow:hidden;border-radius:34px;display:flex;flex-direction:column;background:white}
+  .phone-notch-bar {flex:none;justify-content:space-between;height:35px;padding:0 22px;position:relative;font-size:12px;font-weight:700}
+  .phone-sensor-pill {position:absolute;left:50%;transform:translateX(-50%);width:80px;height:21px;border-radius:24px;background:#161419}
+  .viewport {flex:1;min-height:0;overflow:auto}
+  .phone-iframe {width:100%;height:100%;min-width:var(--min-width);zoom:var(--phone-scale,1);border:0;display:block}
+  .phone-home-bar-area {flex:none;width:100px;height:4px;margin:7px auto;background:#161419;border-radius:8px}
+  a {gap:6px;width:fit-content;margin:16px auto 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+  .desktop .phone-frame {width:100%;height:auto;padding:0;border-radius:8px;box-shadow:0 8px 24px #211b2a22}
+  .desktop .phone-screen-container {border-radius:8px;aspect-ratio:16/10;height:auto}
+  .desktop .phone-iframe {zoom:var(--desktop-scale,1);min-width:0}
+  .hint {margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+  .desktop .phone-notch-bar,.desktop .phone-home-bar-area,.desktop .hint {display:none}
+  @media(max-width:1050px) {
+    .canvas {padding:18px 10px}
+    .phone-status-header {gap:4px;font-size:13px}
+    button {padding:8px 10px;font-size:13px}
+    .reload {padding:8px}
+  }
+  @media(max-width:760px) {
+    .canvas {padding:0;background:none}
+    .phone-frame {height:clamp(510px,73svh,730px)}
+  }
+  @media(max-width:360px) {
+    .phone-status-header {flex-wrap:wrap}
+    .phone-status-header span {width:100%}
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+import Layout from '../components/Layout.astro';
+
+export const prerender = false;
+Astro.response.status = 404;
+---
+<Layout title="Page not found">
+  <div class="heading"><h1>Page not <em>found.</em></h1></div>
+  <a class="pill" href="/work/">See my work ↗</a>
+</Layout>

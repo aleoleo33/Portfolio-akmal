@@ -1,0 +1,156 @@
+---
+const { project } = Astro.props;
+const id = project.id;
+const ink = '#211b2a', cream = '#fff9e8', gold = '#ffcf40', green = '#88d5a4';
+---
+<div class="poster" style={{background:project.color,viewTransitionName:'cover-'+id}}>
+  {project.posted ? (
+    <div class="new-poster"><strong>{project.name}</strong><span>{project.caption}</span></div>
+  ) : (
+  <svg viewBox="0 0 580 446" fill="none" stroke={ink} stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <defs>
+      <g id={'face-'+id}>
+        {[0,43].map(x => <g transform={`translate(${x},0)`}>
+          <ellipse cx="0" cy="0" rx="12" ry="21" fill={ink}/>
+          <path d="M-12-8 -1-3 -12 2" fill={cream} stroke="none"/>
+        </g>)}
+        <path d="M-2 36Q22 48 56 30Q50 62 29 63Q12 64-2 36Z" fill={ink}/>
+        <path d="M13 51Q24 43 28 50Q38 44 46 49Q31 71 13 51" fill="#ff806f" stroke="none"/>
+        <path d="M-9 40q1-7 9-9m51-6q7 1 10 8" stroke-width="4"/>
+      </g>
+      <g id={'coin-'+id}>
+        <ellipse cx="-8" rx="30" ry="38" fill="#eb8836"/>
+        <ellipse rx="30" ry="38" fill={gold}/>
+        <ellipse rx="23" ry="30" stroke-width="2.5" stroke="#fff2a5"/>
+        <path d="M9-13C-7-25-20-5 0 0S6 23-10 14M0-22v44" stroke-width="4"/>
+      </g>
+      <path id={'spark-'+id} d="M0-26Q2-2 19 0Q2 2 0 26Q-2 2-19 0Q-2-2 0-26Z" fill={cream} stroke-width="4"/>
+    </defs>
+    <ellipse cx="292" cy="382" rx="115" ry="9" fill={ink} stroke="none" class="shadow"/>
+    <g class="twinkle">
+      <use href={'#spark-'+id} transform="translate(94 156) rotate(-10)"/>
+      <use href={'#spark-'+id} transform="translate(480 306) rotate(9) scale(1.1)"/>
+      <use href={'#spark-'+id} transform="translate(516 275) scale(.48)"/>
+      <use href={'#spark-'+id} transform="translate(358 60) scale(.55)"/>
+    </g>
+    <g class="bob">
+      {id==='web-1' && <>
+        <g transform="rotate(-11 290 235)">
+          <rect x="166" y="137" width="242" height="187" rx="29" fill="#f19c32"/>
+          <rect x="175" y="147" width="223" height="70" rx="22" fill={ink}/>
+          <g transform="rotate(-15 290 180)">
+            <rect x="207" y="83" width="152" height="162" fill="#61b885"/>
+            <rect x="221" y="72" width="152" height="163" fill={green}/>
+            <path d="M234 102q16 0 16-18h94q0 18 16 18v91H234Z" stroke-width="3"/>
+            <circle cx="297" cy="138" r="32" fill="#52ac7b" stroke-width="3"/>
+            <path d="M305 125c-18-10-25 7-8 12s8 21-9 12m9-30v36" stroke-width="4"/>
+          </g>
+          <g transform="rotate(17 320 178)">
+            <rect x="226" y="99" width="175" height="122" fill="#60b884"/>
+            <rect x="236" y="89" width="175" height="122" fill="#a2e5aa"/>
+            <path d="M248 118q17-1 17-17h117q0 16 17 17v72H248Z" stroke-width="3"/>
+            <circle cx="323" cy="150" r="33" fill="#69bd89" stroke-width="3"/>
+            <path d="M333 135c-18-11-29 8-10 13s10 24-11 14m11-34v41" stroke-width="4"/>
+            <circle cx="377" cy="132" r="6" fill={ink} stroke="none"/>
+          </g>
+          <path d="M166 164q3 18 30 18h198q22 0 22 24v121q0 23-24 23H196q-30-1-30-32Z" fill="#dc782c"/>
+          <path d="M166 161q3 14 29 14h201q20 0 20 21v121q0 22-22 22H196q-30 0-30-30Z" fill={gold}/>
+          <path d="M180 185q9 5 25 5h186q10 0 10 10v114q0 11-11 11H202q-22 0-22-22Z" stroke-dasharray="6 7" stroke-width="2.5"/>
+          <path d="M183 195v100q0 25 21 26" stroke="#fff0a3" stroke-width="6"/>
+          <path d="M422 238h-44a26 26 0 0 0 0 52h44Z" fill={ink}/>
+          <path d="M425 229h-47a26 26 0 0 0 0 52h47q7 0 7-7v-38q0-7-7-7Z" fill="#f89e37"/>
+          <circle cx="380" cy="255" r="11" fill={cream}/>
+          <use href={'#face-'+id} transform="translate(241 238)"/>
+          <path d="M225 213q7-10 17-8m34 0q9-2 16 6" stroke-width="4"/>
+        </g>
+        <g class="satellite">
+          <use href={'#coin-'+id} transform="translate(463 125) rotate(26) scale(.98)"/>
+          <use href={'#coin-'+id} transform="translate(106 311) rotate(-35) scale(.82)"/>
+          <path d="M414 102l9-17m2 25 14-29M80 253l12 17m-26-2 17 12" stroke-width="4"/>
+        </g>
+      </>}
+      {id==='design-1' && <g transform="rotate(-8 290 224)">
+        <path fill={ink} d="M162 280v36q0 14 15 14h27q14 0 14-14v-36m151 0v36q0 14 15 14h27q14 0 14-14v-36"/>
+        <path fill={cream} d="M153 203l-12-23q-2-12 27-9l10 14 20-48q9-24 35-24h114q26 0 35 24l20 48 10-14q29-3 27 9l-12 23q14 15 14 37v47q0 15-17 15H157q-17 0-17-15v-47q0-22 13-37Z"/>
+        <path fill="#afdce8" d="M197 193l17-47q5-14 23-14h106q18 0 23 14l17 47Z"/>
+        <path d="M238 182l32-41m-6 41 27-35" stroke={cream} stroke-width="9"/>
+        {[179,402].map(x=><circle cx={x} cy="244" r="22" fill={gold}/>)}
+        <use href={'#face-'+id} transform="translate(272 234) scale(.8)"/>
+        <g class="satellite"><circle cx="434" cy="97" r="40" fill="#4169ea"/><path d="M425 118V78h14a12 12 0 0 1 0 24h-14" stroke={cream} stroke-width="8"/></g>
+      </g>}
+      {id==='web-5' && <g transform="rotate(-9 290 220)">
+        <path d="M149 131h285v189q-72-24-141 12-66-31-144-11Z" fill="#ee5c35"/>
+        <path d="M160 111q72-18 133 15 58-37 130-15v190q-77-15-130 23-61-34-133-23Z" fill={cream}/>
+        <path d="M293 126v191m30-147 75-13m-75 38 75-13m-75 38 52-10" stroke-width="4"/>
+        <path d="M338 104V74h43v81l-22-14-21 21Z" fill="#e95231"/>
+        <use href={'#face-'+id} transform="translate(207 201) scale(.85)"/>
+      </g>}
+      {(id==='design-2'||id==='web-4') && <g transform="rotate(11 290 220)">
+        <rect x="204" y="63" width="172" height="292" rx="35" fill={ink}/>
+        <rect x="211" y="64" width="158" height="281" rx="30" fill={cream}/>
+        <rect x="264" y="78" width="52" height="6" rx="3" fill={ink}/>
+        <rect x="227" y="117" width="126" height="146" rx="24" fill={id==='design-2'?'#ffa463':green}/>
+        <use href={'#face-'+id} transform="translate(274 174) scale(.77)"/>
+        <path d="M258 321h64"/>
+        <circle cx="290" cy="290" r="12" fill={ink}/>
+        {id==='web-4' ? <g class="satellite"><circle cx="390" cy="243" r="47" stroke={ink} stroke-width="23"/><circle cx="390" cy="243" r="47" stroke={gold} stroke-width="12"/></g> :
+        <path d="M391 155q45-34 45-53c0-26-32-30-45-5-15-25-46-21-46 5q0 19 46 53Z" fill="#ff633a" class="satellite"/>}
+      </g>}
+      {id==='web-2' && <g transform="rotate(-13 290 212)">
+        <path d="M142 168 250 91h194v191H250l-108-72Z" fill={gold}/>
+        <circle cx="195" cy="188" r="13" fill={cream}/>
+        <path d="M195 188c-96 97-132-123-22-58"/>
+        <use href={'#face-'+id} transform="translate(307 172)"/>
+        <use href={'#coin-'+id} transform="translate(368 310) rotate(36)"/>
+      </g>}
+      {id==='data-1' && <g transform="rotate(-8 290 220)">
+        {[0,1,2,3].map(n=><circle cx={221+n%2*134} cy={155+Math.floor(n/2)*126} r="72" fill={[cream,gold,'#ff8155','#b3abff'][n]}/>)}
+        <use href={'#face-'+id} transform="translate(342 264) scale(.7)"/>
+        <path d="M220 124v56m-28-28h56m-27 97 26 44h-52Z" fill={ink}/>
+        <circle cx="355" cy="151" r="20" fill={ink}/>
+      </g>}
+      {id==='web-3' && <g transform="rotate(9 290 224)">
+        <rect x="173" y="122" width="242" height="218" rx="18" fill={ink}/>
+        <rect x="165" y="110" width="242" height="218" rx="18" fill={cream}/>
+        <path d="M165 164v-35q0-19 19-19h204q19 0 19 19v35Z" fill="#ff643a"/>
+        {[200,258,316,374].map(x=><rect x={x} y="86" width="13" height="51" rx="6" fill={gold}/>)}
+        <use href={'#face-'+id} transform="translate(258 223)"/>
+        <g class="satellite"><circle cx="400" cy="298" r="46" fill={green}/><path d="m378 298 16 16 28-34" stroke-width="9"/></g>
+      </g>}
+      {id==='design-3' && <g transform="rotate(-9 290 220)">
+        <path d="M236 155V119a54 54 0 0 1 108 0v36" stroke-width="22"/>
+        <path d="M236 155V119a54 54 0 0 1 108 0v36" stroke={cream} stroke-width="12"/>
+        <path d="M181 144h218l12 187q-120 19-242 0Z" fill={cream}/>
+        <image href="/assets/quokka-logo.png" x="222" y="173" width="136" height="136"/>
+      </g>}
+      {id==='data-2' && <g>
+        {[113,165,217].map((h,i)=><rect x={158+i*89} y={330-h} width="89" height={h} rx="10" fill={[cream,green,gold][i]}/>)}
+        <path d="m161 179 80-66 41 23 100-78m-51 3 51-3-10 42" stroke-width="9" class="satellite"/>
+        <use href={'#face-'+id} transform="translate(366 180) scale(.63)"/>
+      </g>}
+      {id==='data-3' && <g transform="rotate(10 290 211)">
+        <path d="M143 122h294L320 275v49l-60 25v-74Z" fill={gold}/>
+        <ellipse cx="290" cy="122" rx="147" ry="33" fill={cream}/>
+        <use href={'#face-'+id} transform="translate(275 192) scale(.7)"/>
+        <g class="satellite"><circle cx="217" cy="91" r="22" fill="#ff8662"/><rect x="279" y="54" width="38" height="38" fill="#9fa6ff"/><circle cx="350" cy="115" r="16" fill={green}/></g>
+      </g>}
+    </g>
+  </svg>
+  )}
+</div>
+
+<style>
+  .new-poster {display:grid;gap:12px;padding:24px 9%;max-width:100%;overflow-wrap:anywhere}
+  .new-poster strong {font-size:clamp(27px,5vw,78px);line-height:1;letter-spacing:-.06em}
+  .new-poster span {font-size:clamp(15px,1.6vw,22px)}
+  .poster { position:relative; display:grid; place-items:center; height:100%; overflow:hidden }
+  svg { width:100%; height:100%; position:absolute; inset:0 }
+  .poster::after {content:""; position:absolute; inset:0; background:url('/grain.svg'); opacity:.16; mix-blend-mode:multiply}
+  .bob { animation:float 3.7s ease-in-out infinite }
+  .shadow,.twinkle { transform-origin:center; transform-box:fill-box; animation:pulse 3.7s ease-in-out infinite }
+  .twinkle { animation:glow 2.6s ease-in-out infinite }
+  @keyframes glow { 50% { opacity:.62 } }
+  .satellite { animation:float 2.4s -.8s ease-in-out infinite reverse }
+  @keyframes float { 50% { transform:translateY(-12px) rotate(1deg) } }
+  @keyframes pulse { 50% { transform:scale(.83); opacity:.7 } }
+</style>

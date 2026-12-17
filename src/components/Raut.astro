@@ -1,0 +1,174 @@
+<div class="mascot">
+  <button class="raut" aria-label="Yep, I see you. Drag Raut or tap to make him tilt">
+    <img src="/raut-halftone.webp" width="1254" height="1254" alt="" draggable="false" fetchpriority="high"/>
+    <svg class="details-layer" viewBox="0 0 1254 1254" aria-hidden="true">
+      <defs>
+        <pattern id="halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="10" height="10" fill="#fbf9f2"/>
+          <path d="M2 2h.1M7 7h.1" stroke="#201b22" stroke-opacity=".28" stroke-width="1.9" stroke-linecap="round"/>
+        </pattern>
+        <linearGradient id="cheek">
+          <stop stop-color="#30251d" stop-opacity="0"/>
+          <stop offset="1" stop-color="#30251d" stop-opacity=".1"/>
+        </linearGradient>
+      </defs>
+      <!-- Match the halftone around the moving eyes without altering the portrait. -->
+      <g fill="url(#halftone)">
+        <path d="M280 590 Q272 536 340 536 Q416 536 412 582 L372 589 Q365 650 314 635 Q295 625 299 588Z"/>
+        <path id="socket" d="M572 580 Q568 532 649 534 Q729 537 742 595 L680 588 Q667 650 617 639 Q588 634 592 581Z"/>
+      </g>
+      <use href="#socket" fill="url(#cheek)"/>
+      <g class="eyes" fill="#100f11">
+        <g class="pupils">
+          <ellipse cx="344" cy="590" rx="30" ry="43"/>
+          <ellipse cx="653" cy="591" rx="35" ry="45"/>
+        </g>
+        <path d="M285 574 C289 541 368 529 405 565 Q411 574 397 573 Q331 570 294 583 Q283 587 285 574Z"/>
+        <path d="M578 568 C608 528 702 536 731 577 Q738 589 722 586 Q655 573 584 576 Q574 576 578 568Z"/>
+      </g>
+      <path class="blink" d="M292 578 Q344 609 400 575 M586 576 Q661 612 725 583" fill="none" stroke="#100f11" stroke-width="15" stroke-linecap="round"/>
+      <g class="heart-eyes" shape-rendering="crispEdges">
+        <use href="#pixel-heart" transform="translate(279 535) scale(8.7)"/>
+        <use href="#pixel-heart" transform="translate(577 530) scale(10)"/>
+      </g>
+      <g transform="rotate(4 780 1146)">
+        <circle cx="780" cy="1146" r="79" fill="#faf8ef" stroke="#28232a" stroke-width="4"/>
+        <circle cx="780" cy="1146" r="70" fill="none" stroke="#78716e" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <image href="/raut.svg" x="710" y="1076" width="140" height="140"/>
+      </g>
+    </svg>
+    <span class="bubble" aria-hidden="true"><span>Yep, I see you.</span><span>Drag me around!</span><span>Right back at you!</span></span>
+  </button>
+</div>
+<style>
+  .mascot {position:absolute;right:-4.5vw;bottom:-2px;width:min(45vw,68svh);aspect-ratio:1}
+  .raut {
+    position:absolute;inset:0;width:100%;cursor:grab;touch-action:none;user-select:none;
+    transform-origin:50% 100%;transition:transform .48s cubic-bezier(.16,1,.3,1);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .raut:active {cursor:grabbing;transition:none}
+  .raut:focus-visible {outline-offset:-6px}
+  img {width:100%;height:auto;display:block;pointer-events:none}
+  .details-layer {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .pupils {transform:translate(var(--look-x,0px),var(--look-y,0px));transition:transform 95ms ease-out}
+  .eyes {transform-origin:0 589px;animation:eyes 11.2s infinite}
+  .blink {opacity:0;animation:lids 11.2s infinite}
+  .heart-eyes {display:none;transform-origin:498px 590px}
+  .loved :is(.eyes,.blink) {visibility:hidden}
+  .loved .heart-eyes {display:block;animation:pop .36s cubic-bezier(.25,1.9,.5,1)}
+  @keyframes pop {from {transform:scale(.6)}}
+  @keyframes eyes {
+    0%,21%,22.9%,58%,59.9%,63%,64.9%,100% {transform:scaleY(1)}
+    21.8%,22.1%,58.8%,59.1%,63.8%,64.1% {transform:scaleY(0)}
+  }
+  @keyframes lids {
+    0%,21.2%,22.7%,58.2%,59.7%,63.2%,64.7%,100% {opacity:0}
+    21.6%,22.3%,58.6%,59.3%,63.6%,64.3% {opacity:1}
+  }
+  .bubble {
+    --tail:13px;
+    position:absolute;bottom:calc(100% + 1.1em);left:43%;translate:-50% 0;rotate:-6deg;
+    white-space:nowrap;color:var(--ink);background:var(--gold);padding:.84em 1em;
+    border:2px solid;box-shadow:.16em .2em 0 var(--ink);border-radius:50px;display:grid;
+    font-size:clamp(15px,1.36vw,26px);line-height:1.15;font-weight:630;letter-spacing:-.04em;
+    transition:opacity .15s;
+  }
+  .bubble::after {
+    content:'';position:absolute;left:60%;bottom:0;translate:0 53%;rotate:45deg;
+    width:var(--tail);height:var(--tail);background:inherit;
+    border:solid var(--ink);border-width:0 2px 2px 0;box-shadow:.22em .04em 0 var(--ink);
+  }
+  .bubble span {grid-area:1/1;visibility:hidden}
+  .raut:not(.loved,:hover,:focus-visible) .bubble span:first-child,
+  .raut:not(.loved):is(:hover,:focus-visible) .bubble span:nth-child(2),
+  .loved .bubble span:last-child {visibility:visible}
+  .loved .bubble {rotate:5deg}
+  @media(hover:none) {
+    .raut:not(.loved,:hover,:focus-visible) .bubble span:first-child {visibility:hidden}
+    .raut:not(.loved) .bubble span:nth-child(2) {visibility:visible}
+  }
+  .raut:active .bubble {opacity:0}
+  @media(max-aspect-ratio:4/5),(max-width:560px) {
+    .mascot {position:relative;flex:1;align-self:flex-end;width:100%;min-height:calc(50vw + 76px);aspect-ratio:auto}
+    .raut {inset:auto 0 0 auto;height:clamp(50vw,100% - 76px,96vw);width:auto;aspect-ratio:1}
+    img {position:absolute;inset:0}
+    .bubble {font-size:clamp(14px,3.5vw,19px);bottom:calc(100% + 1em);left:42%;--tail:10px}
+  }
+  @media(min-width:561px) and (max-height:480px) {
+    .mascot {width:min(43vw,63svh)}
+    .bubble {font-size:13px;--tail:9px;bottom:calc(100% + .85em);left:46%}
+  }
+</style>
+<script>
+  const raut = document.querySelector<HTMLButtonElement>('.raut')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const face = raut.querySelector('svg')!;
+  const pupils = raut.querySelector<SVGGElement>('.pupils')!;
+  function look(x = 0, y = 0) {
+    // Work in portrait coordinates so dragging and rotating don't offset the gaze.
+    const distance = Math.hypot(x, y, 300);
+    pupils.style.setProperty('--look-x', 26 * x / distance + 'px');
+    pupils.style.setProperty('--look-y', 15 * y / distance + 'px');
+  }
+  let cursor: DOMPoint | undefined;
+  function follow() {
+    if (!cursor) return;
+    const matrix = face.getScreenCTM();
+    if (!matrix) return;
+    const point = cursor.matrixTransform(matrix.inverse());
+    look(point.x - 498,point.y - 590);
+  }
+  function resetGaze() {
+    cursor = undefined;
+    look();
+  }
+  window.addEventListener('pointermove', event => {
+    if (!event.isPrimary || event.pointerType === 'touch' || reduced.matches) return;
+    cursor = new DOMPoint(event.clientX, event.clientY);
+    follow();
+  });
+  raut.addEventListener('transitionend', event => {
+    if (event.target === raut && event.propertyName === 'transform') follow();
+  });
+  document.documentElement.addEventListener('pointerleave', resetGaze);
+  window.addEventListener('blur', resetGaze);
+  reduced.addEventListener('change', resetGaze);
+  let start: {x:number; y:number} | undefined;
+  let moved = false;
+  raut.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    raut.setPointerCapture(event.pointerId);
+    start = {x:event.clientX, y:event.clientY};
+    moved = false;
+  });
+  raut.addEventListener('pointermove', event => {
+    if (!start || !raut.hasPointerCapture(event.pointerId)) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 4) return;
+    moved = true;
+    const width = raut.offsetWidth;
+    const x = Math.tanh(dx / width) * width * .58;
+    const tilt = x / width * 22 + Math.min(0, Math.tanh(dy / width) * 10);
+    const y = Math.max(0, Math.min(dy, width * .38)) + Math.abs(tilt) * width * .009;
+    raut.style.transform = `translate(${x}px,${y}px) rotate(${tilt}deg)`;
+  });
+  raut.addEventListener('lostpointercapture', () => {
+    start = undefined;
+    raut.style.removeProperty('transform');
+  });
+  let reaction: number;
+  function sendHeart() {
+    clearTimeout(reaction);
+    raut.classList.add('loved');
+    reaction = window.setTimeout(() => raut.classList.remove('loved'), 1550);
+    if (reduced.matches) return;
+    raut.animate({transform:['none','translateY(6%) rotate(-7deg)','translateY(3%) rotate(3deg)','none']},
+      {duration:460, easing:'ease-in-out'});
+  }
+  document.querySelector('.heart')!.addEventListener('click', sendHeart);
+  raut.addEventListener('click', event => {
+    if (!event.detail || !moved) sendHeart();
+  });
+</script>

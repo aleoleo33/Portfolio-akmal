@@ -1,0 +1,75 @@
+---
+import '@fontsource-variable/dm-sans';
+import '../style.css';
+import OptionWheel from './OptionWheel.astro';
+import { personalInfo, channels } from '../data/aboutData.js';
+const { title, description = 'Selected web, design and data projects by Akmal Nazmul, a creative technologist.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={description}/>
+    <link rel="icon" type="image/svg+xml" href="/raut-favicon.svg"/>
+    <title>{title} — {personalInfo.name}</title>
+    <script is:inline>
+      const arrival = performance.getEntriesByType('navigation')[0]?.type;
+      if (arrival === 'reload' || (arrival === 'navigate' && !document.referrer.startsWith(location.origin + '/'))) {
+        document.documentElement.classList.add('entering');
+      }
+    </script>
+  </head>
+  <body>
+    <div class="intro-screen" aria-hidden="true">
+      <img src="/raut.svg" alt="" width="144" height="144" fetchpriority="high"/>
+    </div>
+    <div class="sheet">
+      <header class="wrap">
+        <a class="brand" href="/">
+          <img width="56" height="56" src="/raut.svg" alt=""/>
+          <span>{personalInfo.name}{title === 'Home' && <small>{personalInfo.role}</small>}</span>
+        </a>
+        <button class="menu-toggle" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
+      </header>
+      <main class="wrap"><slot/></main>
+      {title !== 'Home' && <footer class="wrap">
+        <small>© {new Date().getFullYear()} {personalInfo.name}</small>
+        <a href={'mailto:' + personalInfo.email}>{personalInfo.email} ↗</a>
+      </footer>}
+    </div>
+    <dialog id="menu" aria-label="Menu">
+      <div class="drawer">
+        <form method="dialog">
+          <img src="/raut.svg" width="48" height="48" alt=""/>
+          <button class="menu-toggle" autofocus>Close</button>
+        </form>
+        <OptionWheel/>
+        <dl class="details">
+          <div><dt>Based in</dt><dd>Tasikmalaya, ID</dd></div>
+          <div><dt>Availability</dt><dd>Available for work</dd></div>
+          {channels.map(c => <div>
+            <dt>{c.external ? c.label : 'Say hello'}</dt>
+            <dd><a href={c.url} target={c.external ? '_blank' : undefined} rel="noreferrer">{c.value}</a></dd>
+          </div>)}
+        </dl>
+      </div>
+    </dialog>
+    <script>
+      import '../scripts/scroll-fx';
+      const dialog = document.querySelector<HTMLDialogElement>('#menu')!;
+      const toggle = document.querySelector('[aria-controls="menu"]')!;
+      toggle.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded','true');
+        dialog.showModal();
+      });
+      dialog.addEventListener('close', () => toggle.setAttribute('aria-expanded','false'));
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) dialog.close();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+---
+import Poster from './Poster.astro';
+import type { portfolio } from '../data/portfolio';
+
+interface Props {
+  project: Awaited<ReturnType<typeof portfolio>>[number];
+  eager?: boolean;
+  preferCover?: boolean;
+}
+const { project, eager = false, preferCover = false } = Astro.props;
+const screenshot = (!preferCover || !project.coverImage) && 'previewImage' in project ? project.previewImage : undefined;
+const image = screenshot || project.coverImage;
+const alt = screenshot && 'previewAlt' in project
+  ? project.previewAlt
+  : `${project.name} project visuals`;
+---
+<div class:list={['visual', { screenshot, 'project-image': image }]} style={{'--visual-color': project.color}}>
+  {image ? (
+    <img src={image} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async"/>
+  ) : project.metrics ? (
+    <div class="results">
+      <p>{project.caption}</p>
+      <strong>{project.name}</strong>
+      <ul aria-label="Project metrics">
+        {project.metrics.split(' • ').map(metric => <li>{metric}</li>)}
+      </ul>
+    </div>
+  ) : <Poster project={project}/>}
+</div>
+<style>
+  .visual {
+    height:100%;
+    overflow:hidden;
+    background:color-mix(in srgb, var(--visual-color) 28%, var(--paper));
+  }
+  .project-image {display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:#fff}
+  .screenshot {
+    padding:clamp(8px,2.4%,24px);
+    background:color-mix(in srgb,var(--visual-color) 22%,#f4f1ec);
+  }
+  img {
+    display:block;
+    width:100%;
+    height:100%;
+    min-height:0;
+    object-fit:contain;
+  }
+  .screenshot img {
+    width:auto;
+    height:auto;
+    max-width:100%;
+    max-height:100%;
+    border-radius:6px;
+    outline:1px solid #211b2a22;
+    box-shadow:0 5px 14px #211b2a26;
+  }
+  .results {height:100%;display:flex;flex-direction:column;justify-content:center;gap:13px;padding:9%}
+  .results p {font-size:clamp(13px,1.2vw,18px)}
+  .results strong {font-size:clamp(31px,4vw,74px);line-height:.98;letter-spacing:-.065em}
+  .results ul {display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin-top:6px}
+  .results li {font-size:clamp(12px,1.1vw,18px);border:1px solid #211b2a4a;border-radius:20px;padding:.35em .65em}
+</style>

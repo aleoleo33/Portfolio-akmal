@@ -1,0 +1,119 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import RetroPhone from '../components/RetroPhone.astro';
+import Raut from '../components/Raut.astro';
+---
+<Layout title="Home">
+  <section class="hero">
+    <div class="copy">
+      <h1>I design apps,<br/> <span>write code &amp;</span><br/>
+        <em>dig into data.</em> <button class="heart" aria-label="Send Raut a heart">
+        <svg viewBox="0 0 15 13" aria-hidden="true" shape-rendering="crispEdges">
+          <g id="pixel-heart">
+          <path fill="#bc2340" d="M2 1h4v1H2zm7 0h4v1H9zM1 2h13v2h1v4h-2v1h-1v1h-1v1H9v2H6v-2H4v-1H3V9H2V8H1V7H0V3h1z"/>
+          <path fill="#ff4e42" d="M2 0h4v1h1v1h1V1h1V0h4v1h1v2h1v2h-1v1h-1v1h-1v1h-2v1H9v1H8v1H6v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>
+          <path fill="#ffded1" d="M2 2h2v1H3v1H2z"/>
+          </g>
+        </svg></button>
+      </h1>
+      <div class="actions">
+        <a class="pill" href="/work/">Explore my work <Icon size={21}/></a>
+      </div>
+    </div>
+    <Raut/>
+    <button class="phone-tab" aria-label="Open iPhone" aria-controls="phone" aria-haspopup="dialog" title="Open iPhone">
+      <Icon name="phone" size={24}/>
+    </button>
+  </section>
+  <dialog id="phone" aria-label="My iPhone">
+    <form method="dialog"><button autofocus>Close <Icon name="close" size={17}/></button></form>
+    <RetroPhone/>
+  </dialog>
+</Layout>
+<script>
+  const phone = document.querySelector<HTMLDialogElement>('#phone')!;
+  document.querySelectorAll('[aria-controls="phone"]').forEach(launch => {
+    launch.addEventListener('click', () => phone.showModal());
+  });
+  phone.addEventListener('click', event => {
+    if (event.target === phone) phone.close();
+  });
+</script>
+<style>
+  :global(.sheet:has(.hero)) {overflow:clip}
+  :global(.sheet:has(.hero) .wrap) {width:91%}
+  :global(.sheet:has(.hero) header) {border:0;padding-block:clamp(20px,3.8svh,52px)}
+  :global(main:has(.hero)) {display:flex;flex-direction:column}
+  .hero {
+    position:relative;
+    flex:1;
+    display:flex;
+    align-items:flex-end;
+    min-height:max(35vw,calc(91svh - clamp(40px,7.6svh,104px) - clamp(46px,4vw,65px)));
+  }
+  .copy {padding-bottom:clamp(28px,18svh,200px);position:relative;z-index:1;pointer-events:none}
+  h1 {margin:0 0 0 -.055em;font-size:min(7.65vw,13svh);line-height:1}
+  h1 span {margin-left:.73em}
+  h1 em::before {inset:47% -.05em 9% -.05em}
+  .heart {display:inline-grid;place-items:center;width:.8em;min-width:44px;min-height:44px;vertical-align:middle;rotate:-9deg;pointer-events:auto;translate:0 -.075em}
+  .heart svg {width:.66em;min-width:30px}
+  .heart:is(:hover,:focus-visible) svg {animation:beat .72s ease-in-out infinite}
+  @keyframes beat {20%,55% {transform:scale(1.19) rotate(8deg)} 36%,85% {transform:none}}
+  .actions,.actions>* {display:flex;align-items:center}
+  .actions {gap:2em;margin-top:clamp(26px,4.8svh,68px);font-size:clamp(16px,1.4vw,26px)}
+  .actions>* {gap:.52em;min-height:44px;pointer-events:auto}
+  .actions .pill {
+    background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);
+    box-shadow:3px 3px 0 var(--ink);padding:.58em .58em .58em 1.25em;gap:.9em;font-weight:620;
+    transition:transform .22s cubic-bezier(.2,1.2,.4,1),box-shadow .22s cubic-bezier(.2,1.2,.4,1),background .2s;
+  }
+  .actions .pill :global(svg) {
+    box-sizing:content-box;width:1.05em;height:1.05em;padding:.42em;border-radius:50%;
+    background:var(--ink);color:var(--gold);
+    transition:transform .32s cubic-bezier(.2,1.5,.4,1),rotate .32s cubic-bezier(.2,1.5,.4,1);
+  }
+  .actions .pill:hover {transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+  .actions .pill:hover :global(svg) {transform:translate(2px,-2px) scale(1.06);rotate:-8deg}
+  .actions .pill:active {transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .phone-tab:is(:hover,:focus-visible) :global(svg) {animation:ring .36s ease-in-out 2}
+  .phone-tab {
+    position:absolute;
+    z-index:2;
+    left:calc(-4.5vw + env(safe-area-inset-left));
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    display:grid;
+    place-items:center;
+    width:52px;
+    height:50px;
+    border:1.5px solid var(--ink);
+    border-left:0;
+    border-radius:0 24px 24px 0;
+    background:var(--gold);
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .phone-tab:focus-visible {outline-offset:-5px}
+  @keyframes ring {25%,75% {transform:rotate(-13deg)} 50% {transform:rotate(13deg)}}
+  :global(html:has(#phone[open])) {overflow:hidden}
+  #phone {background:transparent;border:0;padding:12px 42px 36px;color:white;max-height:100dvh;max-width:100vw}
+  #phone::backdrop {background:rgb(30 22 38 / 78%);backdrop-filter:blur(9px)}
+  #phone[open] {animation:appear .25s ease-out}
+  form button {margin:0 0 1em auto;display:flex;align-items:center;gap:.4em;min-height:44px}
+  @media(max-aspect-ratio:4/5),(max-width:560px) {
+    .hero {flex-direction:column;align-items:flex-start;min-height:calc(100svh - 99px)}
+    .copy {padding:clamp(20px,4svh,78px) 0 0}
+    h1 {font-size:12.2vw;line-height:1.015}
+    h1 span {margin-left:.55em}
+    .actions {margin-top:1.15em;font-size:clamp(15px,3.7vw,20px);gap:1.55em}
+    .actions>* {gap:.4em}
+  }
+  @media(min-width:561px) and (max-height:480px) {
+    :global(.sheet:has(.hero) header) {padding-block:10px}
+    .hero {min-height:260px}
+    .copy {padding-bottom:5svh}
+    .actions {margin-top:1em;font-size:14px;gap:1.4em}
+    #phone {padding-block:0 6px}
+    #phone :global(.iphone4s-device-wrap) {zoom:.77}
+    form button {margin-bottom:0}
+  }
+</style>

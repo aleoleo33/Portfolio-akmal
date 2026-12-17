@@ -1,0 +1,103 @@
+---
+import '../data-dashboard.css';
+
+const { kind } = Astro.props as { kind: 'kirimlaju' | 'gayanara' };
+const logistics = kind === 'kirimlaju';
+const title = logistics ? 'Delivery performance' : 'Fashion sales';
+const trendTitle = logistics ? 'Shipments by pickup month' : 'Merchandise sales by order month';
+const tableTitle = logistics ? 'Route comparison' : 'Sales breakdown';
+---
+<section id="data-dashboard" data-case-dashboard={kind} aria-labelledby="case-dashboard-heading">
+  <header class="dashboard-header">
+    <div>
+      <h2 id="case-dashboard-heading">{title}</h2>
+      <p>{logistics ? 'Compare shipment volume and on-time delivery across routes and services.' : 'Follow delivered sales by month, product category, and brand.'}</p>
+    </div>
+    <span class="data-label">CSV dataset</span>
+  </header>
+
+  <p data-case-loading role="status" hidden>Loading dashboard…</p>
+  <noscript><p>Enable JavaScript to load the charts and filters.</p></noscript>
+  <div class="dashboard-controls" data-case-controls hidden>
+    <div class="dashboard-control">
+      <label for="case-year">{logistics ? 'Pickup year' : 'Order year'}</label>
+      <select id="case-year" name="year"><option value="">All years</option></select>
+    </div>
+    <div class="dashboard-control">
+      <label for="case-group">{logistics ? 'Service' : 'Category'}</label>
+      <select id="case-group" name="group"><option value="">{logistics ? 'All services' : 'All categories'}</option></select>
+    </div>
+    {logistics && <div class="dashboard-control">
+      <label for="case-origin">Origin city</label>
+      <select id="case-origin" name="origin"><option value="">All origins</option></select>
+    </div>}
+    <p data-case-period></p>
+  </div>
+  <p class="dashboard-announcement" data-case-status role="status"></p>
+  <dl class="dashboard-kpis" data-kpis hidden></dl>
+
+  <div class="dashboard-charts" data-case-charts hidden>
+    <section class="dashboard-card">
+      <h3>{trendTitle}</h3>
+      <p class="chart-note" data-trend-note></p>
+      <div data-trend class="case-trend" aria-hidden="true"></div>
+      <div data-trend-axis class="case-trend-axis" aria-hidden="true"></div>
+      <details class="dashboard-method case-months">
+        <summary>View monthly values</summary>
+        <div class="dashboard-table dashboard-table-scroll" tabindex="0" role="region" aria-label="Monthly values">
+          <table>
+            <thead><tr><th scope="col">Month</th><th scope="col">{logistics ? 'Shipments' : 'Gross sales'}</th></tr></thead>
+            <tbody data-trend-rows></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section class="dashboard-card">
+      <h3 data-breakdown-heading>{logistics ? 'Shipment outcomes' : 'Sales by category'}</h3>
+      <p class="chart-note" data-breakdown-note></p>
+      <div class="case-breakdown" data-breakdown></div>
+    </section>
+  </div>
+
+  <section class="dashboard-card dashboard-table" data-case-table hidden>
+    <h3>{tableTitle}</h3>
+    <p class="chart-note" data-case-table-note></p>
+    <div class="dashboard-table-scroll case-table-scroll" tabindex="0" role="region" aria-label={tableTitle}>
+      <table>
+        <thead><tr>{(logistics ? ['Route', 'Shipments', 'Delivered', 'On time', 'Returned / lost'] : ['Category', 'Gross sales', 'Units', 'Orders', 'Sales share']).map((label, index) => <th scope="col" data-breakdown-column={index === 0 ? '' : undefined}>{label}</th>)}</tr></thead>
+        <tbody data-case-rows></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="dashboard-method" data-case-method hidden>
+    <summary>Data &amp; methodology</summary>
+    {logistics ? (
+      <p>Source files are KirimLaju shipments and routes. The period follows pickup date. Delivered and exception rates use all shipments in the selection. On-time delivery means the actual delivery date was on or before the estimate. Only delivered shipments with both dates enter that calculation.</p>
+    ) : (
+      <p>Source files are Gayanara orders, order items, and products. Gross sales are line-item subtotals from delivered orders, before order-level discounts and shipping. Orders are counted once per group. An order can contain multiple categories or brands, so group counts may add up to more than the overall count.</p>
+    )}
+  </details>
+</section>
+
+<script>
+  import { mountCaseDashboard } from '../data/case-dashboard-client';
+  document.querySelectorAll<HTMLElement>('[data-case-dashboard]').forEach(mountCaseDashboard);
+</script>
+
+<style is:global>
+  #data-dashboard[data-case-dashboard] [hidden] {display:none}
+  .case-trend {display:grid;grid-template-columns:repeat(var(--months, 12),minmax(0,1fr));align-items:end;gap:clamp(2px,.5vw,7px);min-height:110px;height:clamp(110px,16vw,176px);padding-top:15px;border-bottom:1px solid var(--data-line)}
+  .case-trend-bar {display:block;min-width:0;height:var(--bar-height);background:var(--data-actual);border-radius:4px 4px 0 0}
+  [data-case-dashboard="gayanara"] .case-trend-bar {background:#9a483c}
+  .case-trend-axis {display:flex;justify-content:space-between;gap:8px;color:var(--data-muted);margin-top:4px;font-size:.75rem}
+  .case-months {margin-top:10px!important;padding-inline:0}
+  .case-months .dashboard-table-scroll {max-height:254px;margin-top:0}
+  .case-breakdown {display:grid;gap:13px;margin-top:18px}
+  .case-breakdown-row {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;font-size:.86rem}
+  .case-breakdown-row strong {font-weight:650;font-variant-numeric:tabular-nums}
+  .case-table-scroll {max-height:360px}
+  .case-table-scroll th,.case-months th {position:sticky;top:0}
+  .case-table-scroll th:first-child {min-width:112px}
+  [data-case-dashboard="kirimlaju"] [data-case-table] table {min-width:470px}
+</style>
