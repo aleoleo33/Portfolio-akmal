@@ -24,11 +24,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# hardcoded dashboard & portfolio data
-src/data/dashboards.mjs
-src/data/projects.js
-public/assets/data/
-
 # Playwright
 /test-results/
 /playwright-report/
